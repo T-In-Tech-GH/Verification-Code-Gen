@@ -7,7 +7,6 @@ require("dotenv").config();
 const accountSid = process.env.TWILIO_SID;
 const authToken = process.env.TWILIO_AUTH;
 const serviceId = process.env.SERVICE_ID;
-const phoneNumber = process.env.TWILIO_PHONE;
 
 const client = require('twilio')(accountSid, authToken);
 
@@ -18,15 +17,18 @@ client.verify.v2.services(serviceId)
 .then ();
 
 app.get("/", (req, res) => { 
+const code = req.query.code;    
+const phone = process.env.TWILIO_PHONE;
+
     client.verify.v2
-    .services(token)
+    .services(process.env.SERVICE_ID)
     .verificationChecks.create({ 
         to: phone,
         code: code,
     })
     .then((check) => { 
         if (check.status === "approved") { 
-            res.send("Code verified! User is authenicated.")
+            res.send("Code verified! User is authenicated.");
         } else { 
             res.send("Code is incorrect");
         }
